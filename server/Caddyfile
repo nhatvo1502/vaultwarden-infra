@@ -1,0 +1,4 @@
+vault.nvo.one {
+  encode zstd gzip
+  reverse_proxy vaultwarden:80
+}

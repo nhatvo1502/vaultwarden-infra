@@ -1,0 +1,16 @@
+#!/bin/bash
+# First-boot script for the Lightsail instance. Runs once, when the instance is created.
+set -x
+fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+curl -fsSL https://get.docker.com | sh
+usermod -aG docker ubuntu
+mkdir -p /home/ubuntu/vaultwarden && cd /home/ubuntu/vaultwarden
+cat > docker-compose.yml <<'COMPOSE'
+${compose}
+COMPOSE
+cat > Caddyfile <<'CADDY'
+${caddyfile}
+CADDY
+chown -R ubuntu:ubuntu /home/ubuntu/vaultwarden
+docker compose up -d

@@ -1,0 +1,22 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+*_override.tf
+
+# Server data (never commit: vault database, keys, certificates)
+server/vw-data/
+server/caddy-data/
+server/caddy-config/
+*.sqlite3*
+rsa_key*
+*.pem
+*.key
+.env
+*.csv
