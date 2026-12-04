@@ -9,6 +9,29 @@ Self-hosted [Vaultwarden](https://github.com/dani-garcia/vaultwarden) for the fa
 | Firewall: 22 + 443 allowlist only, 80 open (redirect + certificate renewal) | `aws_lightsail_instance_public_ports.vaultwarden` |
 | Route 53 A record `vault.nvo.one` | `aws_route53_record.vault` |
 
+## Architecture
+
+```mermaid
+flowchart LR
+  family["Family devices<br/>browser extension, apps<br/>(allowlisted IPs)"]
+  le["Let's Encrypt"]
+  subgraph aws["AWS us-west-2"]
+    r53["Route 53<br/>vault.nvo.one A record"]
+    fw["Lightsail static IP + firewall<br/>443, 22: allowlist only<br/>80: open, redirect only"]
+    subgraph inst["Lightsail instance (Ubuntu 24.04, 512 MB, $5/mo)"]
+      caddy["Caddy<br/>HTTPS, reverse proxy"]
+      vw["Vaultwarden<br/>API + web vault"]
+      db[("SQLite<br/>vw-data/")]
+    end
+    snap["Daily snapshots<br/>10:00 UTC, 7 kept"]
+  end
+  family -- "443" --> fw
+  le -- "80" --> fw
+  r53 -. resolves to .-> fw
+  fw --> caddy --> vw --> db
+  inst --> snap
+```
+
 ```
 terraform/   AWS infrastructure
 server/      docker-compose.yml + Caddyfile that run on the instance (/home/ubuntu/vaultwarden)
