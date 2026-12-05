@@ -9,6 +9,15 @@ services:
       # Admin page (/admin). Value comes from ~/vaultwarden/.env on the server
       # (git-ignored). Empty = admin page disabled.
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      # Email (invites, new-device alerts). Values come from ~/vaultwarden/.env
+      # on the server (git-ignored). Empty SMTP_HOST = email disabled.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: "Family Vault"
+      SMTP_PORT: "587"
+      SMTP_SECURITY: "starttls"
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     volumes:
       - ./vw-data:/data
   caddy:
