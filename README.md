@@ -78,6 +78,20 @@ docker compose up -d
 
 Then open https://vault.nvo.one/admin and log in with the password you typed (not the hash). Note: if you click "Save" in the admin settings, Vaultwarden writes `vw-data/config.json`, which overrides these environment variables.
 
+## Email (Gmail SMTP)
+
+Used for invites, new-device alerts and password hints. Settings are in `server/docker-compose.yml`; the Gmail address and app password live only in `~/vaultwarden/.env` on the server. To set or change them:
+
+```bash
+cd ~/vaultwarden
+read -p "Gmail address: " G; read -s -p "Gmail app password: " P; echo
+sed -i '/^SMTP_/d' .env 2>/dev/null
+printf "SMTP_HOST='smtp.gmail.com'\nSMTP_FROM='%s'\nSMTP_USERNAME='%s'\nSMTP_PASSWORD='%s'\n" "$G" "$G" "${P// /}" >> .env
+chmod 600 .env && unset P && docker compose up -d
+```
+
+Create the app password at https://myaccount.google.com/apppasswords (needs 2-Step Verification). Lightsail blocks port 25, so this uses 587 with STARTTLS.
+
 ## Secrets
 
 Nothing secret lives in this repo. `.gitignore` excludes Terraform state, `terraform.tfvars` (your IPs), the server's `.env` (admin token hash), and the server's data folders (vault database, RSA keys, TLS certs). Terraform state is local; see `versions.tf` to move it to S3.
