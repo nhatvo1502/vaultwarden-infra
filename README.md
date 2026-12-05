@@ -63,9 +63,24 @@ Then `terraform apply`.
   (Or paste it in via the Lightsail browser SSH.) The instance's `user_data` only runs on first boot and is ignored by Terraform, so changing these files never rebuilds the server.
 - **Update Vaultwarden and Caddy** (monthly): `ssh ubuntu@vault.nvo.one 'cd ~/vaultwarden && docker compose pull && docker compose up -d'`
 
+## Admin page (/admin)
+
+Lists all users, lets you delete/deactivate accounts, and shows server settings. It's only reachable from allowlisted IPs, like the rest of the vault.
+
+The token is stored as an Argon2 hash in `~/vaultwarden/.env` on the server (never in this repo). To set or change it, in the server terminal:
+
+```bash
+cd ~/vaultwarden
+docker exec -it vaultwarden /vaultwarden hash 2>&1 | tee /tmp/h.txt   # type the admin password twice
+grep -o "ADMIN_TOKEN='.*'" /tmp/h.txt > .env && rm /tmp/h.txt && chmod 600 .env
+docker compose up -d
+```
+
+Then open https://vault.nvo.one/admin and log in with the password you typed (not the hash). Note: if you click "Save" in the admin settings, Vaultwarden writes `vw-data/config.json`, which overrides these environment variables.
+
 ## Secrets
 
-Nothing secret lives in this repo. `.gitignore` excludes Terraform state, `terraform.tfvars` (your IPs), and the server's data folders (vault database, RSA keys, TLS certs). Terraform state is local; see `versions.tf` to move it to S3.
+Nothing secret lives in this repo. `.gitignore` excludes Terraform state, `terraform.tfvars` (your IPs), the server's `.env` (admin token hash), and the server's data folders (vault database, RSA keys, TLS certs). Terraform state is local; see `versions.tf` to move it to S3.
 
 ## Backups
 

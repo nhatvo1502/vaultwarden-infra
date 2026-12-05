@@ -6,6 +6,9 @@ services:
     environment:
       DOMAIN: "https://vault.nvo.one"
       SIGNUPS_ALLOWED: "true"
+      # Admin page (/admin). Value comes from ~/vaultwarden/.env on the server
+      # (git-ignored). Empty = admin page disabled.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
     volumes:
       - ./vw-data:/data
   caddy:
