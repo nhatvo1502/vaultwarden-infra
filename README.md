@@ -1,23 +1,23 @@
 # vaultwarden-infra
 
-Self-hosted [Vaultwarden](https://github.com/dani-garcia/vaultwarden) for the family at **https://vault.nvo.one**, on one AWS Lightsail instance (us-west-2, $5/month plan) behind Caddy, reachable only from allowlisted IPs.
+Self-hosted [Vaultwarden](https://github.com/dani-garcia/vaultwarden) for the family at **https://vault.nvo.one**, on one AWS Lightsail instance (us-west-2, $5/month plan) behind Caddy, open to the internet on HTTPS (SSH stays allowlisted).
 
 | Resource | Terraform address |
 | --- | --- |
 | Lightsail instance `vaultwarden` (Ubuntu 24.04, nano_3_0, daily auto snapshots) | `aws_lightsail_instance.vaultwarden` |
 | Static IP `vaultwarden-ip` | `aws_lightsail_static_ip.vaultwarden` |
-| Firewall: 22 + 443 allowlist only, 80 open (redirect + certificate renewal) | `aws_lightsail_instance_public_ports.vaultwarden` |
+| Firewall: 22 allowlist only, 443 open to all, 80 open (redirect + certificate renewal) | `aws_lightsail_instance_public_ports.vaultwarden` |
 | Route 53 A record `vault.nvo.one` | `aws_route53_record.vault` |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  family["Family devices<br/>browser extension, apps<br/>(allowlisted IPs)"]
+  family["Family devices<br/>browser extension, apps<br/>(anywhere)"]
   le["Let's Encrypt"]
   subgraph aws["AWS us-west-2"]
     r53["Route 53<br/>vault.nvo.one A record"]
-    fw["Lightsail static IP + firewall<br/>443, 22: allowlist only<br/>80: open, redirect only"]
+    fw["Lightsail static IP + firewall<br/>443: open to all<br/>22: allowlist only<br/>80: open, redirect only"]
     subgraph inst["Lightsail instance (Ubuntu 24.04, 512 MB, $5/mo)"]
       caddy["Caddy<br/>HTTPS, reverse proxy"]
       vw["Vaultwarden<br/>API + web vault"]
