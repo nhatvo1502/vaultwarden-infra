@@ -37,7 +37,7 @@ variable "vault_hostname" {
 }
 
 variable "allowed_ips" {
-  description = "IPv4 CIDRs allowed to reach the vault (443) and SSH (22). Set real values in terraform.tfvars (git-ignored)."
+  description = "IPv4 CIDRs allowed to reach SSH (22). The vault (443) is open to all. Set real values in terraform.tfvars (git-ignored)."
   type        = list(string)
 }
 

@@ -58,12 +58,14 @@ resource "aws_lightsail_instance_public_ports" "vaultwarden" {
     ipv6_cidrs = ["::/0"]
   }
 
-  # HTTPS: the vault, allowlisted IPs only
+  # HTTPS: the vault, open to all so friends/family can reach it from anywhere.
+  # Protect it with strong master passwords, 2FA and SIGNUPS_ALLOWED=false.
   port_info {
-    protocol  = "tcp"
-    from_port = 443
-    to_port   = 443
-    cidrs     = var.allowed_ips
+    protocol   = "tcp"
+    from_port  = 443
+    to_port    = 443
+    cidrs      = ["0.0.0.0/0"]
+    ipv6_cidrs = ["::/0"]
   }
 }
 
